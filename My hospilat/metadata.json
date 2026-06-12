@@ -1,0 +1,8 @@
+{
+  "name": "Luxury Hospitality Portfolio",
+  "description": "An ultra-premium interactive portfolio website and customization laboratory for a Luxury Resort, Hotel, & Experience Designer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
