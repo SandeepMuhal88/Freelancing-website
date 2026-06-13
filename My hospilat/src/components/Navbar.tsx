@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, Globe, Shield } from 'lucide-react';
+import { Menu, X, Globe, Crown } from 'lucide-react';
 
 interface NavbarProps {
   onNavClick: (section: string) => void;
@@ -14,6 +14,13 @@ interface NavbarProps {
 
 export default function Navbar({ onNavClick, activeSection }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 30);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const navItems = [
     { label: 'ABOUT', value: 'about' },
@@ -31,48 +38,57 @@ export default function Navbar({ onNavClick, activeSection }: NavbarProps) {
 
   return (
     <>
-      <nav 
+      <motion.nav
         id="luxury-navbar"
-        className="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-luxury-sand/40 backdrop-blur-md border-b border-black/5 px-6 lg:px-16 py-4"
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.7, ease: 'easeOut' }}
+        className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 px-6 lg:px-16 py-4 ${
+          scrolled
+            ? 'bg-[rgba(253,248,239,0.97)] backdrop-blur-xl border-b border-[rgba(184,144,42,0.20)] shadow-[0_4px_24px_rgba(61,36,21,0.10)]'
+            : 'bg-[rgba(253,248,239,0.70)] backdrop-blur-md border-b border-[rgba(184,144,42,0.10)]'
+        }`}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          {/* Logo / Resort Identity */}
-          <div 
-            onClick={() => handleItemClick('hero')} 
+
+          {/* Logo */}
+          <div
+            onClick={() => handleItemClick('hero')}
             className="flex items-center space-x-3 cursor-pointer group"
           >
-            <div className="w-10 h-10 rounded-full border border-black flex items-center justify-center bg-white/30 transition-all duration-500 group-hover:border-luxury-gold animate-pulse">
-              <span className="font-serif text-xl text-luxury-dark tracking-widest font-light group-hover:scale-105 transition-transform duration-300">
-                L'
-              </span>
+            <div className="relative w-10 h-10 rounded-full border border-[rgba(184,144,42,0.45)] flex items-center justify-center bg-[rgba(184,144,42,0.08)] transition-all duration-500 group-hover:border-[#b8902a] group-hover:bg-[rgba(184,144,42,0.14)] gold-glow">
+              <Crown size={18} className="text-[#b8902a] group-hover:scale-110 transition-transform duration-300" />
             </div>
             <div className="hidden sm:block">
-              <p className="font-serif text-xs uppercase tracking-widest text-[#2c2c2c] font-bold leading-none">
+              <p className="font-cinzel text-xs uppercase tracking-[0.22em] text-[#3d2415] font-bold leading-none">
                 L'Horizon
               </p>
-              <p className="font-mono text-[9px] uppercase tracking-widest text-luxury-gold leading-none mt-1 font-bold">
-                Luxury Resorts & Reserves
+              <p className="font-garamond text-[10px] italic tracking-widest text-[#b8902a] leading-none mt-1">
+                Royal Reserves &amp; Sanctuaries
               </p>
             </div>
           </div>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
+          {/* Desktop Nav */}
+          <div className="hidden md:flex items-center space-x-6">
             {navItems.map((item) => {
               const isActive = activeSection === item.value;
               return (
                 <button
                   key={item.value}
                   onClick={() => handleItemClick(item.value)}
-                  className={`relative font-sans text-[11px] tracking-widest transition-colors duration-300 cursor-pointer ${
-                    isActive ? 'text-luxury-gold font-bold' : 'text-luxury-dark/75 hover:text-luxury-dark'
+                  className={`relative font-cinzel text-[10px] tracking-[0.20em] transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? 'text-[#b8902a]'
+                      : 'text-[rgba(61,36,21,0.55)] hover:text-[#3d2415]'
                   }`}
                 >
                   {item.label}
                   {isActive && (
                     <motion.div
                       layoutId="activeNavIndicator"
-                      className="absolute -bottom-1 left-0 right-0 h-[1.5px] bg-luxury-gold"
+                      className="absolute -bottom-1 left-0 right-0 h-[1.5px]"
+                      style={{ background: 'linear-gradient(90deg, transparent, #b8902a, transparent)' }}
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
@@ -81,41 +97,39 @@ export default function Navbar({ onNavClick, activeSection }: NavbarProps) {
             })}
           </div>
 
-          {/* Connect CTA Button & Status Indicator */}
-          <div className="hidden lg:flex items-center space-x-6">
-            <div className="flex items-center space-x-2 text-luxury-dark/60 font-mono text-[10px] tracking-wider bg-[#f5f2ed] px-3 py-1.5 rounded-full border border-black/5 shadow-sm">
+          {/* Desktop CTA */}
+          <div className="hidden lg:flex items-center space-x-4">
+            <div className="flex items-center space-x-2 text-[rgba(61,36,21,0.45)] font-mono text-[9px] tracking-wider bg-[rgba(184,144,42,0.07)] px-3 py-1.5 rounded-full border border-[rgba(184,144,42,0.18)]">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#b8902a] opacity-55"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#b8902a]"></span>
               </span>
-              <span>L'HORIZON CENTRAL HQ - GENÈVE</span>
+              <span>GENÈVE CENTRAL HQ — LIVE</span>
             </div>
-
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => handleItemClick('contact')}
-              className="px-6 py-2 border border-black bg-[#1a1a1a] text-white hover:bg-[#c5a059] hover:border-[#c5a059] hover:text-white font-sans text-xs uppercase tracking-widest rounded-full transition-all duration-300 shadow cursor-pointer font-bold"
+              className="btn-royal px-6 py-2.5 rounded-full font-cinzel text-[10px] tracking-[0.2em] cursor-pointer shadow-[0_4px_16px_rgba(107,30,61,0.18)]"
             >
-              Book a Reserve
-            </button>
+              BOOK A RESERVE
+            </motion.button>
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <div className="flex md:hidden items-center space-x-4">
+          {/* Mobile Toggle */}
+          <div className="flex md:hidden items-center space-x-3">
             <button
               onClick={() => handleItemClick('contact')}
-              className="px-4 py-1.5 border border-black bg-[#1a1a1a] text-white hover:bg-[#c5a059] hover:border-[#c5a059] hover:text-white font-sans text-[10px] uppercase tracking-widest rounded-full cursor-pointer font-bold"
+              className="btn-royal px-4 py-1.5 rounded-full font-cinzel text-[9px] tracking-[0.15em] cursor-pointer"
             >
-              Reserve
+              RESERVE
             </button>
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="text-luxury-dark focus:outline-none p-1"
-            >
+            <button onClick={() => setIsOpen(!isOpen)} className="text-[#3d2415] focus:outline-none p-1">
               {isOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
-      </nav>
+      </motion.nav>
 
       {/* Mobile Drawer */}
       <AnimatePresence>
@@ -125,29 +139,32 @@ export default function Navbar({ onNavClick, activeSection }: NavbarProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="fixed top-[72px] left-0 w-full bg-luxury-sand/95 backdrop-blur-xl border-b border-black/10 z-40 px-6 py-8 flex flex-col space-y-6 md:hidden shadow-lg"
+            className="fixed top-[72px] left-0 w-full bg-[rgba(253,248,239,0.98)] backdrop-blur-2xl border-b border-[rgba(184,144,42,0.18)] z-40 px-6 py-8 flex flex-col space-y-6 md:hidden shadow-[0_8px_32px_rgba(61,36,21,0.12)]"
           >
-            <div className="flex flex-col space-y-4">
-              {navItems.map((item) => (
-                <button
-                   key={item.value}
-                   onClick={() => handleItemClick(item.value)}
-                   className={`text-left font-serif text-lg tracking-widest py-2 transition-colors ${
-                     activeSection === item.value ? 'text-luxury-gold font-semibold' : 'text-luxury-dark/70'
-                   }`}
+            <div className="flex flex-col space-y-1">
+              {navItems.map((item, idx) => (
+                <motion.button
+                  key={item.value}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.06 }}
+                  onClick={() => handleItemClick(item.value)}
+                  className={`text-left font-cinzel text-sm tracking-[0.22em] py-3 border-b border-[rgba(184,144,42,0.12)] transition-all duration-300 ${
+                    activeSection === item.value ? 'text-[#b8902a]' : 'text-[rgba(61,36,21,0.55)] hover:text-[#3d2415]'
+                  }`}
                 >
                   {item.label}
-                </button>
+                </motion.button>
               ))}
             </div>
-
-            <div className="border-t border-black/10 pt-6 flex flex-col space-y-4">
-              <div className="flex items-center space-x-2 text-luxury-dark/50 font-mono text-[9px] tracking-widest">
-                <Globe size={12} className="text-luxury-gold" />
+            <div className="pt-4 flex flex-col space-y-3">
+              <div className="flex items-center space-x-2 text-[rgba(61,36,21,0.40)] font-mono text-[9px] tracking-widest">
+                <Globe size={12} className="text-[#b8902a]" />
                 <span>GENÈVE • MALDIVES • KYOTO • AMALFI</span>
               </div>
-              <p className="text-[10px] text-luxury-dark/40 leading-relaxed font-sans max-w-xs">
-                Ultra-private reserves, custom wellness sanctuaries, and unforgettable sensory journeys across global summits and coastlines.
+              <div className="ornamental-line" />
+              <p className="text-[10px] text-[rgba(61,36,21,0.40)] leading-relaxed font-sans">
+                Ultra-private reserves, custom wellness sanctuaries, and unforgettable sensory journeys.
               </p>
             </div>
           </motion.div>

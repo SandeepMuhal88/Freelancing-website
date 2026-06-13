@@ -3,127 +3,117 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { ArrowUp, Star, Globe, Shield } from 'lucide-react';
+import { ArrowUp, Star, Globe, Shield, Crown, Diamond } from 'lucide-react';
 
 export default function Footer() {
-  const handleScrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-  };
-
+  const handleScrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer 
+    <footer
       id="luxury-footer"
-      className="bg-luxury-dark text-white border-t border-white/5 py-16 lg:py-24 px-6 lg:px-16 text-left"
+      className="border-t border-[rgba(184,144,42,0.20)] py-16 lg:py-24 px-6 lg:px-16 relative overflow-hidden"
+      style={{ background: 'linear-gradient(180deg, #f3e9d2 0%, #ece0c8 100%)' }}
     >
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-16 pb-16 border-b border-white/5">
-          
-          {/* Column 1: Identity and Pitch (5 columns) */}
+      <div className="absolute top-0 left-1/4 w-[400px] h-[400px] rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(184,144,42,0.06) 0%, transparent 70%)' }} />
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        {/* Top Ornamental Divider */}
+        <div className="flex items-center gap-4 mb-16">
+          <div className="flex-1 h-[1px]" style={{ background: 'linear-gradient(90deg, transparent, rgba(184,144,42,0.55))' }} />
+          <div className="flex items-center space-x-3">
+            <Diamond size={10} className="text-[#b8902a]" />
+            <Crown size={18} className="text-[#b8902a]" />
+            <Diamond size={10} className="text-[#b8902a]" />
+          </div>
+          <div className="flex-1 h-[1px]" style={{ background: 'linear-gradient(90deg, rgba(184,144,42,0.55), transparent)' }} />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-16 pb-16">
+          {/* Identity */}
           <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
             <div>
-              <div className="flex items-center space-x-3 mb-4">
-                <div className="w-10 h-10 rounded-full border border-luxury-gold/50 flex items-center justify-center bg-white/5">
-                  <span className="font-serif text-lg text-luxury-gold tracking-widest font-light">L'</span>
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="w-12 h-12 rounded-full border border-[rgba(184,144,42,0.40)] flex items-center justify-center bg-[rgba(184,144,42,0.10)] gold-glow">
+                  <Crown size={20} className="text-[#b8902a]" />
                 </div>
                 <div>
-                  <p className="font-serif text-xs uppercase tracking-widest text-[#fbfbf9]/90 font-bold leading-none">
-                    L'Horizon Resorts
-                  </p>
-                  <p className="font-mono text-[8px] uppercase tracking-widest text-luxury-gold/70 leading-none mt-1 font-bold">
-                    Luxury Resorts & Reserves
-                  </p>
+                  <p className="font-cinzel text-sm uppercase tracking-[0.25em] text-[#3d2415] font-bold leading-none">L'Horizon Resorts</p>
+                  <p className="font-garamond text-sm italic text-[#b8902a] leading-none mt-1">Royal Reserves & Sanctuaries</p>
                 </div>
               </div>
-              <p className="font-sans text-xs sm:text-sm text-[#fbfbf9]/50 font-light leading-relaxed max-w-sm mt-6">
-                Designing ultra-private beachfronts, secluded forest properties, and high alpine retreats of absolute safety, privacy, and peace. Trusted by legacy patrons and high society worldwide.
+              <p className="font-garamond text-base text-[rgba(61,36,21,0.55)] font-light leading-relaxed max-w-sm italic">
+                Designing ultra-private beachfronts, secluded forest properties, and high alpine retreats of absolute safety, privacy, and peace.
               </p>
             </div>
-
-            <div className="flex items-center space-x-2 text-[#fbfbf9]/35 font-mono text-[9px] tracking-widest">
-              <Star size={10} className="text-luxury-gold animate-pulse fill-luxury-gold" />
-              <span>CONDÉ NAST GOLD LIST Voted Best Secret Resorts 2024-2026</span>
+            <div className="flex items-center space-x-2 text-[rgba(61,36,21,0.35)] font-mono text-[9px] tracking-widest">
+              <Star size={10} className="text-[#b8902a] fill-[#b8902a] sparkle-dot" />
+              <span>CONDÉ NAST GOLD LIST — Best Secret Resorts 2024–2026</span>
             </div>
           </div>
 
-          {/* Column 2: Reserves Directories (3 columns) */}
+          {/* Reserves */}
           <div className="lg:col-span-3">
-            <h5 className="font-serif text-sm tracking-widest text-white uppercase mb-4 font-semibold">
-              Global Reserves
-            </h5>
-            <ul className="space-y-3 font-sans text-xs text-[#fbfbf9]/60 font-light">
-              <li className="hover:text-luxury-gold transition-colors duration-300">
-                <span className="font-serif text-luxury-gold">I. </span>L'Horizon Alpine — St. Moritz
-              </li>
-              <li className="hover:text-luxury-gold transition-colors duration-300">
-                <span className="font-serif text-luxury-gold">II. </span>L'Horizon Amalfi — Positano
-              </li>
-              <li className="hover:text-luxury-gold transition-colors duration-300">
-                <span className="font-serif text-luxury-gold">III. </span>L'Horizon Kyoto — Higashiyama
-              </li>
-              <li className="hover:text-luxury-gold transition-colors duration-300">
-                <span className="font-serif text-luxury-gold">IV. </span>L'Horizon Overwater — Maldives
-              </li>
-              <li className="hover:text-luxury-gold transition-colors duration-300">
-                <span className="font-serif text-luxury-gold">V. </span>L'Horizon Palace — Florence
-              </li>
+            <h5 className="font-cinzel text-xs tracking-[0.25em] text-[#b8902a] uppercase mb-5 font-semibold">Global Reserves</h5>
+            <ul className="space-y-3 font-garamond text-base text-[rgba(61,36,21,0.50)] font-light">
+              {[
+                ['I.', "L'Horizon Alpine — St. Moritz"],
+                ['II.', "L'Horizon Amalfi — Positano"],
+                ['III.', "L'Horizon Kyoto — Higashiyama"],
+                ['IV.', "L'Horizon Overwater — Maldives"],
+                ['V.', "L'Horizon Palace — Florence"]
+              ].map(([num, name]) => (
+                <li key={name} className="flex items-center space-x-2 hover:text-[#b8902a] transition-colors duration-300 cursor-pointer group italic">
+                  <span className="font-cinzel text-[#b8902a] text-[10px] not-italic group-hover:text-[#6b1e3d] transition-colors">{num}</span>
+                  <span>{name}</span>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Column 3: Custom Links (2 columns) */}
+          {/* Inquiries */}
           <div className="lg:col-span-2">
-            <h5 className="font-serif text-sm tracking-widest text-white uppercase mb-4 font-semibold">
-              Inquiries
-            </h5>
-            <ul className="space-y-3 font-sans text-xs text-[#fbfbf9]/60 font-light">
-              <li className="hover:text-luxury-gold transition-colors"><a href="#projects">Suites Directory</a></li>
-              <li className="hover:text-luxury-gold transition-colors"><a href="#expertise">Experiences</a></li>
-              <li className="hover:text-luxury-gold transition-colors"><a href="#simulator">Atmosphere</a></li>
-              <li className="hover:text-luxury-gold transition-colors"><a href="#contact">Book a Reserve</a></li>
-              <li className="hover:text-luxury-gold transition-colors"><a href="#contact">Press Center</a></li>
+            <h5 className="font-cinzel text-xs tracking-[0.25em] text-[#b8902a] uppercase mb-5 font-semibold">Inquiries</h5>
+            <ul className="space-y-3 font-sans text-xs text-[rgba(61,36,21,0.45)] font-light">
+              {['Suites Directory', 'Experiences', 'Atmosphere', 'Book a Reserve', 'Press Center'].map((item) => (
+                <li key={item} className="hover:text-[#b8902a] transition-colors duration-300 cursor-pointer">
+                  <a href="#contact">{item}</a>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Column 4: Back to top Trigger (2 columns) */}
+          {/* Scroll to top */}
           <div className="lg:col-span-2 flex flex-col justify-end items-start md:items-end">
             <button
               onClick={handleScrollToTop}
-              className="group flex flex-col items-center space-y-2 text-[#fbfbf9]/40 hover:text-luxury-gold transition-all duration-300 focus:outline-none"
+              className="group flex flex-col items-center space-y-2 text-[rgba(61,36,21,0.30)] hover:text-[#b8902a] transition-all duration-300 focus:outline-none cursor-pointer"
             >
-              <div className="p-3.5 rounded-full border border-white/10 group-hover:border-luxury-gold group-hover:-translate-y-1 transition-all duration-300 cursor-pointer">
+              <div className="p-3.5 rounded-full border border-[rgba(184,144,42,0.22)] group-hover:border-[#b8902a] group-hover:-translate-y-1 group-hover:shadow-[0_0_20px_rgba(184,144,42,0.20)] transition-all duration-300">
                 <ArrowUp size={16} />
               </div>
-              <span className="font-mono text-[9px] tracking-widest uppercase">
-                SCROLL TO APEX
-              </span>
+              <span className="font-cinzel text-[8px] tracking-[0.2em] uppercase">SCROLL TO APEX</span>
             </button>
           </div>
-
         </div>
 
-        {/* Lower footer row */}
-        <div className="mt-12 flex flex-col md:flex-row items-center justify-between text-[#fbfbf9]/40 font-mono text-[9px] gap-4">
-          <div className="flex flex-wrap items-center gap-6">
-            <span>© {currentYear || '2026'} L'HORIZON RESERVES S.A. ALL RIGHTS RESERVED</span>
-            <span className="hidden md:inline">•</span>
+        <div className="ornamental-line mb-8" />
+
+        <div className="flex flex-col md:flex-row items-center justify-between text-[rgba(61,36,21,0.28)] font-mono text-[9px] gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="font-cinzel text-[8px] tracking-[0.15em]">© {currentYear} L'HORIZON RESERVES S.A. ALL RIGHTS RESERVED</span>
+            <span className="hidden md:inline text-[#b8902a]">◆</span>
             <span className="flex items-center space-x-1">
-              <Globe size={11} className="text-luxury-gold" />
+              <Globe size={11} className="text-[#b8902a]" />
               <span>MANAGED BY L'HORIZON CENTRAL NETWORK GENÈVE</span>
             </span>
           </div>
-
-          <div className="flex items-center space-x-4">
-            <span className="flex items-center space-x-1">
-              <Shield size={11} className="text-luxury-gold" />
-              <span>SECURED GUEST COMMISSION PRIVILEGES</span>
-            </span>
+          <div className="flex items-center space-x-2">
+            <Shield size={11} className="text-[#b8902a]" />
+            <span className="font-cinzel text-[8px] tracking-[0.15em]">SECURED GUEST PRIVILEGES</span>
           </div>
         </div>
-
       </div>
     </footer>
   );

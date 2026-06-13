@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Star, MessageSquare, ArrowLeft, ArrowRight, Quote } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useInView } from 'motion/react';
+import { Star, ArrowLeft, ArrowRight, Crown, Diamond } from 'lucide-react';
 
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -21,162 +21,184 @@ import { TESTIMONIALS_DATA } from './data';
 export default function App() {
   const [activeSection, setActiveSection] = useState('hero');
   const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const testimonialsRef = useRef<HTMLElement>(null);
+  const inView = useInView(testimonialsRef, { once: true, amount: 0.3 });
 
-  // Smooth scroll click handler
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveTestimonial((prev) => (prev + 1) % TESTIMONIALS_DATA.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, []);
+
   const handleScrollToSection = (sectionId: string) => {
     setActiveSection(sectionId);
-    
     const targetElement = document.getElementById(sectionId);
     if (targetElement) {
-      const navbarHeight = 72; // height of glass navbar
-      const elementPosition = targetElement.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - navbarHeight;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
+      const navbarHeight = 72;
+      const offsetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - navbarHeight;
+      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
     }
   };
 
-  // Set up intersection observer to dynamically track active navigation highlights on scroll
   useEffect(() => {
-    const sections = ['hero', 'about', 'expertise', 'projects', 'simulator', 'contact'];
-    
+    const sections = ['hero', 'about', 'expertise', 'projects', 'simulator', 'journal', 'contact'];
     const handleScroll = () => {
-      const scrollPosition = window.scrollY + 200; // Offset line to trigger navigation a bit early
-      
+      const scrollPosition = window.scrollY + 200;
       for (const section of sections) {
         const el = document.getElementById(section);
         if (el) {
           const top = el.offsetTop - 72;
-          const height = el.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
+          if (scrollPosition >= top && scrollPosition < top + el.offsetHeight) {
             setActiveSection(section);
             break;
           }
         }
       }
     };
-
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const nextTestimonial = () => {
-    setActiveTestimonial((prev) => (prev + 1) % TESTIMONIALS_DATA.length);
-  };
-
-  const prevTestimonial = () => {
-    setActiveTestimonial((prev) => (prev - 1 + TESTIMONIALS_DATA.length) % TESTIMONIALS_DATA.length);
-  };
+  const nextTestimonial = () => setActiveTestimonial((prev) => (prev + 1) % TESTIMONIALS_DATA.length);
+  const prevTestimonial = () => setActiveTestimonial((prev) => (prev - 1 + TESTIMONIALS_DATA.length) % TESTIMONIALS_DATA.length);
 
   return (
-    <div id="full-portfolio" className="relative bg-luxury-sand min-h-screen text-luxury-dark font-sans antialiased overflow-x-hidden selection:bg-luxury-gold selection:text-luxury-dark">
-      
-      {/* Editorial Luxury Header Navigation */}
+    <div
+      id="full-portfolio"
+      className="relative min-h-screen font-sans antialiased overflow-x-hidden"
+      style={{ background: '#fdf8ef', color: '#3d2415' }}
+    >
+
       <Navbar onNavClick={handleScrollToSection} activeSection={activeSection} />
-
-      {/* Cinematic Resort Hero Landing Stage */}
       <Hero onExploreWorkClick={() => handleScrollToSection('projects')} />
-
-      {/* About Section: Biography and Pillars */}
       <AboutValentin />
-
-      {/* Services, Skills, and Architectures Overview */}
       <Expertise />
-
-      {/* Selected Case Studies and Project Showcase Grid */}
       <Projects />
-
-      {/* Interactive Resort Experience Simulator and Telemetry Lab */}
       <ResortSimulator />
 
-      {/* Core Editorial Reviews & Testimonials Section */}
-      <section 
-        id="journal" 
-        className="py-24 bg-luxury-champagne text-luxury-dark overflow-hidden relative border-t border-b border-luxury-dark/5 px-6 lg:px-16"
+      {/* ══ Royal Testimonials ══ */}
+      <motion.section
+        id="journal"
+        ref={testimonialsRef}
+        initial={{ opacity: 0 }}
+        animate={inView ? { opacity: 1 } : {}}
+        transition={{ duration: 0.8 }}
+        className="py-24 relative overflow-hidden px-6 lg:px-16"
+        style={{ background: 'linear-gradient(160deg, #f3e9d2 0%, #fdf8ef 60%, #f9f2e2 100%)' }}
       >
-        {/* Ambient atmospheric lighting */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-luxury-gold/5 rounded-full blur-3xl pointer-events-none" />
-        
-        <div className="max-w-4xl mx-auto text-center relative z-10">
-          <span className="font-mono text-[9px] uppercase tracking-widest text-[#c5a059] font-bold">
-            JOURNAL OF THE WORLDWIDE ELITE
-          </span>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight mt-3 text-luxury-taupe leading-tight">
-            Journals of Our <span className="italic font-light text-[#c5a059]">Esteemed Guests.</span>
-          </h2>
+        <div className="absolute inset-0 pointer-events-none"
+          style={{ background: 'radial-gradient(ellipse 60% 70% at 50% 50%, rgba(184,144,42,0.06) 0%, transparent 70%)' }} />
 
-          <div className="mt-16 relative">
-            <Quote className="absolute -top-10 left-12 w-24 h-24 text-luxury-dark/5 pointer-events-none stroke-[0.5]" />
-            
+        <div className="max-w-4xl mx-auto text-center relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 25 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.7 }}
+          >
+            <div className="flex items-center justify-center space-x-4 mb-5">
+              <div className="h-[1px] w-16" style={{ background: 'linear-gradient(90deg, transparent, rgba(184,144,42,0.65))' }} />
+              <Crown size={22} className="text-[#b8902a]" />
+              <div className="h-[1px] w-16" style={{ background: 'linear-gradient(90deg, rgba(184,144,42,0.65), transparent)' }} />
+            </div>
+            <span className="royal-badge block mb-3">JOURNAL OF THE WORLDWIDE ELITE</span>
+            <h2 className="font-playfair text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
+              <span className="text-[rgba(61,36,21,0.65)] font-light">Words from Our </span>
+              <span className="shimmer-text font-bold italic">Esteemed Guests.</span>
+            </h2>
+          </motion.div>
+
+          <div className="ornamental-line my-8" />
+
+          {/* Testimonial Card */}
+          <div className="mt-8 relative">
+            <motion.div
+              animate={{ opacity: [0.04, 0.10, 0.04] }}
+              transition={{ duration: 4, repeat: Infinity }}
+              className="absolute -top-8 left-4 font-playfair text-[140px] leading-none text-[#b8902a] pointer-events-none select-none italic"
+            >
+              "
+            </motion.div>
+
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTestimonial}
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                transition={{ duration: 0.4 }}
-                className="space-y-6"
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.5 }}
+                className="relative rounded-2xl p-8 md:p-12"
+                style={{ background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(16px)', border: '1px solid rgba(184,144,42,0.22)', boxShadow: '0 8px 48px rgba(61,36,21,0.09), inset 0 1px 0 rgba(255,255,255,0.95)' }}
               >
-                <div className="flex justify-center space-x-1">
+                {/* Corner ornaments */}
+                <div className="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-[rgba(184,144,42,0.40)] rounded-tl-md pointer-events-none" />
+                <div className="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-[rgba(184,144,42,0.40)] rounded-tr-md pointer-events-none" />
+                <div className="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-[rgba(184,144,42,0.40)] rounded-bl-md pointer-events-none" />
+                <div className="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-[rgba(184,144,42,0.40)] rounded-br-md pointer-events-none" />
+
+                {/* Stars */}
+                <div className="flex justify-center space-x-1.5 mb-6">
                   {[...Array(TESTIMONIALS_DATA[activeTestimonial].rating)].map((_, i) => (
-                    <Star key={i} size={14} className="text-luxury-gold fill-luxury-gold" />
+                    <motion.div key={i} initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: i * 0.06 }}>
+                      <Star size={14} className="text-[#b8902a] fill-[#b8902a]" />
+                    </motion.div>
                   ))}
                 </div>
 
-                <p className="font-serif text-lg sm:text-xl md:text-2xl font-light text-luxury-taupe leading-relaxed italic max-w-2xl mx-auto">
+                <p className="font-garamond text-xl sm:text-2xl md:text-3xl font-light text-[rgba(61,36,21,0.70)] leading-relaxed italic max-w-2xl mx-auto">
                   "{TESTIMONIALS_DATA[activeTestimonial].quote}"
                 </p>
 
-                <div className="pt-6 border-t border-luxury-dark/5 inline-block">
-                  <p className="font-serif text-base text-luxury-gold font-medium">
-                    {TESTIMONIALS_DATA[activeTestimonial].author}
-                  </p>
-                  <p className="font-mono text-[9px] tracking-wider text-luxury-dark/50 uppercase mt-1">
+                <div className="pt-6 mt-6 border-t border-[rgba(184,144,42,0.18)]">
+                  <div className="flex items-center justify-center space-x-3">
+                    <Diamond size={10} className="text-[#b8902a]" />
+                    <p className="font-playfair text-base text-[#b8902a] font-semibold">
+                      {TESTIMONIALS_DATA[activeTestimonial].author}
+                    </p>
+                    <Diamond size={10} className="text-[#b8902a]" />
+                  </div>
+                  <p className="font-cinzel text-[9px] tracking-[0.2em] text-[rgba(61,36,21,0.30)] uppercase mt-1">
                     {TESTIMONIALS_DATA[activeTestimonial].role} • {TESTIMONIALS_DATA[activeTestimonial].property}
                   </p>
                 </div>
               </motion.div>
             </AnimatePresence>
 
-            {/* Slider triggers */}
-            <div className="flex items-center justify-center space-x-8 mt-12">
-              <button
+            {/* Navigation */}
+            <div className="flex items-center justify-center space-x-6 mt-8">
+              <motion.button
+                whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }}
                 onClick={prevTestimonial}
-                className="p-3.5 rounded-full border border-luxury-dark/10 hover:border-luxury-gold text-luxury-dark/50 hover:text-luxury-gold transition-all duration-300 shadow cursor-pointer"
+                className="p-3 rounded-full border border-[rgba(184,144,42,0.25)] hover:border-[#b8902a] text-[rgba(61,36,21,0.40)] hover:text-[#b8902a] transition-all duration-300 cursor-pointer"
               >
                 <ArrowLeft size={14} />
-              </button>
-              
+              </motion.button>
               <div className="flex space-x-2">
                 {TESTIMONIALS_DATA.map((_, idx) => (
                   <button
                     key={idx}
                     onClick={() => setActiveTestimonial(idx)}
-                    className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
-                      activeTestimonial === idx ? 'bg-luxury-gold w-4' : 'bg-luxury-dark/20'
+                    className={`rounded-full transition-all duration-300 cursor-pointer ${
+                      activeTestimonial === idx
+                        ? 'w-6 h-1.5 bg-[#b8902a]'
+                        : 'w-1.5 h-1.5 bg-[rgba(184,144,42,0.30)] hover:bg-[rgba(184,144,42,0.60)]'
                     }`}
                   />
                 ))}
               </div>
-
-              <button
+              <motion.button
+                whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }}
                 onClick={nextTestimonial}
-                className="p-3.5 rounded-full border border-luxury-dark/10 hover:border-luxury-gold text-luxury-dark/50 hover:text-luxury-gold transition-all duration-300 shadow cursor-pointer"
+                className="p-3 rounded-full border border-[rgba(184,144,42,0.25)] hover:border-[#b8902a] text-[rgba(61,36,21,0.40)] hover:text-[#b8902a] transition-all duration-300 cursor-pointer"
               >
                 <ArrowRight size={14} />
-              </button>
+              </motion.button>
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      {/* Consultation Inquiry Form Section */}
       <ContactSection />
-
-      {/* Premium Baselines Footer */}
       <Footer />
 
     </div>

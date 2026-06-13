@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Sliders, Sun, Eye, Compass, Star, Settings } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useInView } from 'motion/react';
+import { Sliders, Sun, Eye, Compass, Star, Settings, Crown } from 'lucide-react';
 
 interface SimulatorState {
   terrain: 'alpine' | 'coastal' | 'forest';
@@ -32,6 +32,8 @@ export default function ResortSimulator() {
   });
 
   const [isSimulating, setIsSimulating] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const inView = useInView(sectionRef, { once: true, amount: 0.1 });
 
   // Recalculate metrics on setting changes to simulate genuine luxury guest metrics
   useEffect(() => {
@@ -132,49 +134,52 @@ export default function ResortSimulator() {
   };
 
   return (
-    <motion.section 
-      id="simulator" 
+    <motion.section
+      id="simulator"
+      ref={sectionRef}
       initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.9, ease: 'easeOut' }}
-      className="py-24 lg:py-32 bg-luxury-sand/35 text-luxury-dark text-left px-6 lg:px-16"
+      className="py-24 lg:py-32 text-[#3d2415] text-left px-6 lg:px-16 relative overflow-hidden"
+      style={{ background: 'linear-gradient(160deg, #f9f2e2 0%, #fdf8ef 60%, #f3e9d2 100%)' }}
     >
+      <div className="absolute top-1/3 right-0 w-[400px] h-[400px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(184,144,42,0.07) 0%, transparent 70%)' }} />
       <div className="max-w-7xl mx-auto">
         
         {/* Module Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-luxury-dark/10 pb-10 mb-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between pb-10 mb-16">
           <div className="max-w-2xl">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-[#c5a059] font-bold">
-              BESPOKE AMBIENCE CONFIGURATOR
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight mt-3 text-luxury-taupe leading-tight">
-              Design Your Perfect <br />
-              <span className="italic font-light">Sanctuary Atmosphere</span>
+            <div className="flex items-center space-x-3 mb-4">
+              <Crown size={18} className="text-[#d4a843]" />
+              <span className="royal-badge">BESPOKE AMBIENCE CONFIGURATOR</span>
+            </div>
+            <h2 className="font-playfair text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
+              <span className="text-[#f5f0e8] font-light">Design Your Perfect</span><br />
+              <span className="shimmer-text font-bold italic">Sanctuary Atmosphere</span>
             </h2>
           </div>
-          <p className="mt-4 md:mt-0 max-w-sm font-sans text-xs sm:text-sm text-luxury-dark/70 font-light leading-relaxed">
+          <p className="mt-4 md:mt-0 max-w-sm font-sans text-sm text-[rgba(245,240,232,0.45)] font-light leading-relaxed">
             Personalize your upcoming stay. Toggle physical materials, diurnal celestial light, organic fragrances, and concierge intelligence to observe your customized suite specifications.
           </p>
         </div>
+        <div className="ornamental-line mb-12" />
 
         {/* Main interactive split columns */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
           
           {/* Controls Column (7 columns) */}
-          <div className="lg:col-span-7 flex flex-col justify-between space-y-8 bg-white p-6 md:p-10 rounded-2xl border border-luxury-dark/5 shadow-md">
+          <div className="lg:col-span-7 flex flex-col justify-between space-y-8 bg-[rgba(255,255,255,0.80)] backdrop-blur-md border border-[rgba(184,144,42,0.22)] p-6 md:p-10 rounded-2xl shadow-[0_8px_32px_rgba(61,36,21,0.10)] text-[#3d2415]">
             <div>
-              <div className="flex items-center space-x-2.5 border-b border-luxury-dark/5 pb-4 mb-6">
-                <Sliders size={18} className="text-luxury-gold" />
-                <h3 className="font-serif text-lg tracking-wide text-luxury-taupe font-medium">
+              <div className="flex items-center space-x-2.5 border-b border-[rgba(184,144,42,0.18)] pb-4 mb-6">
+                <Sliders size={18} className="text-[#b8902a]" />
+                <h3 className="font-playfair text-lg tracking-wide text-[#3d2415] font-medium">
                   Studio Atmosphere Parameters
                 </h3>
               </div>
 
               {/* Terrain Selection */}
               <div className="mb-6">
-                <p className="font-mono text-[9px] uppercase tracking-widest text-luxury-gold font-bold mb-3">
-                  01. CHOOSE RESERVE LOCATION & TOPOGRAPHY
-                </p>
+                <p className="royal-badge mb-3">01. CHOOSE RESERVE LOCATION & TOPOGRAPHY</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {[
                     { id: 'alpine', label: 'Alpine Peaks', desc: 'St. Moritz Peaks' },
@@ -186,12 +191,12 @@ export default function ResortSimulator() {
                       onClick={() => setConfig(prev => ({ ...prev, terrain: t.id as any }))}
                       className={`p-3 rounded-xl text-left border transition-all duration-300 cursor-pointer ${
                         config.terrain === t.id
-                          ? 'border-luxury-gold bg-[#fbfbf9] text-luxury-gold-dark shadow-sm'
-                          : 'border-luxury-dark/5 bg-transparent text-luxury-dark/60 hover:border-luxury-gold/30'
+                          ? 'border-[rgba(212,168,67,0.5)] bg-[rgba(212,168,67,0.08)] text-[#d4a843] shadow-[0_0_16px_rgba(212,168,67,0.12)]'
+                          : 'border-[rgba(212,168,67,0.08)] bg-transparent text-[rgba(245,240,232,0.40)] hover:border-[rgba(212,168,67,0.25)]'
                       }`}
                     >
-                      <p className="font-serif text-xs font-semibold">{t.label}</p>
-                      <p className="font-sans text-[9px] uppercase mt-1 opacity-65">{t.desc}</p>
+                      <p className="font-playfair text-xs font-semibold">{t.label}</p>
+                      <p className="font-cinzel text-[8px] tracking-[0.12em] uppercase mt-1 opacity-65">{t.desc}</p>
                     </button>
                   ))}
                 </div>
@@ -199,7 +204,7 @@ export default function ResortSimulator() {
 
               {/* Element Finishes */}
               <div className="mb-6">
-                <p className="font-mono text-[9px] uppercase tracking-widest text-luxury-gold font-bold mb-3">
+                <p className="royal-badge mb-3">
                   02. CHOOSE MATERIAL WALL CLADDING
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -213,12 +218,12 @@ export default function ResortSimulator() {
                       onClick={() => setConfig(prev => ({ ...prev, element: e.id as any }))}
                       className={`p-3 rounded-xl text-left border transition-all duration-300 cursor-pointer ${
                         config.element === e.id
-                          ? 'border-luxury-gold bg-[#fbfbf9] text-luxury-gold-dark shadow-sm'
-                          : 'border-luxury-dark/5 bg-transparent text-luxury-dark/60 hover:border-luxury-gold/30'
+                          ? 'border-[rgba(212,168,67,0.5)] bg-[rgba(212,168,67,0.08)] text-[#d4a843] shadow-[0_0_16px_rgba(212,168,67,0.12)]'
+                          : 'border-[rgba(212,168,67,0.08)] bg-transparent text-[rgba(245,240,232,0.40)] hover:border-[rgba(212,168,67,0.25)]'
                       }`}
                     >
-                      <p className="font-serif text-xs font-semibold">{e.label}</p>
-                      <p className="font-sans text-[9px] uppercase mt-1 opacity-65">{e.desc}</p>
+                      <p className="font-playfair text-xs font-semibold">{e.label}</p>
+                      <p className="font-cinzel text-[8px] tracking-[0.12em] uppercase mt-1 opacity-65">{e.desc}</p>
                     </button>
                   ))}
                 </div>
@@ -226,7 +231,7 @@ export default function ResortSimulator() {
 
               {/* Lighting State */}
               <div className="mb-6">
-                <p className="font-mono text-[9px] uppercase tracking-widest text-luxury-gold font-bold mb-3">
+                <p className="royal-badge mb-3">
                   03. RESERVE CHRONO LIGHT CYCLE
                 </p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -241,11 +246,11 @@ export default function ResortSimulator() {
                       onClick={() => setConfig(prev => ({ ...prev, lighting: l.id as any }))}
                       className={`p-2.5 rounded-xl text-center border transition-all duration-300 cursor-pointer ${
                         config.lighting === l.id
-                          ? 'border-luxury-gold bg-[#fbfbf9] text-luxury-gold-dark shadow-sm'
-                          : 'border-luxury-dark/5 bg-transparent text-luxury-dark/60 hover:border-luxury-gold/30'
+                          ? 'border-[rgba(212,168,67,0.5)] bg-[rgba(212,168,67,0.08)] text-[#d4a843] shadow-[0_0_16px_rgba(212,168,67,0.12)]'
+                          : 'border-[rgba(212,168,67,0.08)] bg-transparent text-[rgba(245,240,232,0.40)] hover:border-[rgba(212,168,67,0.25)]'
                       }`}
                     >
-                      <p className="font-serif text-[11px] font-semibold">{l.label}</p>
+                      <p className="font-playfair text-[11px] font-semibold">{l.label}</p>
                     </button>
                    ))}
                 </div>
@@ -253,7 +258,7 @@ export default function ResortSimulator() {
 
               {/* Fragrance State */}
               <div className="mb-6">
-                <p className="font-mono text-[9px] uppercase tracking-widest text-luxury-gold font-bold mb-3">
+                <p className="royal-badge mb-3">
                   04. SENSORY FRAGRANCE ENHANCEMENT
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -267,11 +272,11 @@ export default function ResortSimulator() {
                       onClick={() => setConfig(prev => ({ ...prev, fragrance: f.id as any }))}
                       className={`p-2.5 rounded-xl text-center border transition-all duration-300 cursor-pointer ${
                         config.fragrance === f.id
-                          ? 'border-luxury-gold bg-[#fbfbf9] text-luxury-gold-dark shadow-sm'
-                          : 'border-luxury-dark/5 bg-transparent text-luxury-dark/60 hover:border-luxury-gold/30'
+                          ? 'border-[rgba(212,168,67,0.5)] bg-[rgba(212,168,67,0.08)] text-[#d4a843] shadow-[0_0_16px_rgba(212,168,67,0.12)]'
+                          : 'border-[rgba(212,168,67,0.08)] bg-transparent text-[rgba(245,240,232,0.40)] hover:border-[rgba(212,168,67,0.25)]'
                       }`}
                     >
-                      <p className="font-sans text-[10px] tracking-wider uppercase">{f.label}</p>
+                      <p className="font-cinzel text-[9px] tracking-[0.12em] uppercase">{f.label}</p>
                     </button>
                   ))}
                 </div>
@@ -279,7 +284,7 @@ export default function ResortSimulator() {
 
               {/* Butler Level */}
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-widest text-luxury-gold font-bold mb-3">
+                <p className="royal-badge mb-3">
                   05. PERSONAL CONCIERGE LEVEL
                 </p>
                 <div className="grid grid-cols-3 gap-2">
@@ -293,25 +298,25 @@ export default function ResortSimulator() {
                       onClick={() => setConfig(prev => ({ ...prev, automation: a.id as any }))}
                       className={`p-3 rounded-xl text-left border transition-all duration-300 cursor-pointer ${
                         config.automation === a.id
-                          ? 'border-luxury-gold bg-[#fbfbf9] text-luxury-gold-dark shadow-sm'
-                          : 'border-luxury-dark/5 bg-transparent text-luxury-dark/60 hover:border-luxury-gold/30'
+                          ? 'border-[rgba(212,168,67,0.5)] bg-[rgba(212,168,67,0.08)] text-[#d4a843] shadow-[0_0_16px_rgba(212,168,67,0.12)]'
+                          : 'border-[rgba(212,168,67,0.08)] bg-transparent text-[rgba(245,240,232,0.40)] hover:border-[rgba(212,168,67,0.25)]'
                       }`}
                     >
-                      <p className="font-serif text-xs font-semibold">{a.label}</p>
-                      <p className="font-sans text-[9px] uppercase mt-1 opacity-65">{a.desc}</p>
+                      <p className="font-playfair text-xs font-semibold">{a.label}</p>
+                      <p className="font-cinzel text-[8px] tracking-[0.12em] uppercase mt-1 opacity-65">{a.desc}</p>
                     </button>
                   ))}
                 </div>
               </div>
             </div>
 
-            <p className="font-mono text-[8px] text-luxury-dark/30 tracking-widest leading-relaxed pt-4 border-t border-luxury-dark/5">
+            <p className="font-cinzel text-[8px] text-[rgba(245,240,232,0.20)] tracking-[0.15em] leading-relaxed pt-4 border-t border-[rgba(212,168,67,0.10)]">
               NOTICE: SELECTIONS INTERCONNECT TO GENERATE YOUR REAL-TIME BESPOKE AMBIENCE PROFILE READY FOR BOOKING.
             </p>
           </div>
 
           {/* Interactive Rendering and Performance Output (5 columns) */}
-          <div className="lg:col-span-5 xl:col-span-5 flex flex-col justify-between bg-luxury-dark text-white rounded-2xl p-6 md:p-8 relative overflow-hidden border border-white/5 shadow-xl">
+          <div className="lg:col-span-5 xl:col-span-5 flex flex-col justify-between bg-[rgba(255,255,255,0.80)] backdrop-blur-md border border-[rgba(184,144,42,0.22)] rounded-2xl p-6 md:p-8 relative overflow-hidden shadow-[0_8px_32px_rgba(61,36,21,0.10)] text-[#3d2415]">
             {/* Visual simulation feedback block */}
             <motion.div className="relative h-48 rounded-xl overflow-hidden mb-6 flex flex-col justify-between p-4 border border-white/10 shadow-inner"
               animate={{ scale: [1, 1.01, 1], rotate: [0, 0.2, 0] }}
@@ -360,74 +365,74 @@ export default function ResortSimulator() {
             {/* Performance Indicators block */}
             <div className="flex-1 flex flex-col justify-between">
               <div>
-                <h4 className="font-serif text-base tracking-wide text-white border-b border-white/5 pb-3 mb-4">
+                <h4 className="font-playfair text-base tracking-wide text-[#f5f0e8] border-b border-[rgba(212,168,67,0.12)] pb-3 mb-4">
                   Calculated Suite Specifications
                 </h4>
 
                 {/* Grid stats values */}
                 <div className="space-y-4">
-                  
+
                   {/* Acoustics soundproofing */}
-                  <div className="bg-white/2 border border-white/5 p-3 rounded-xl flex items-center justify-between">
+                  <div className="bg-[rgba(7,8,15,0.5)] border border-[rgba(212,168,67,0.1)] p-3 rounded-xl flex items-center justify-between">
                     <div>
-                      <p className="font-sans text-[9px] uppercase tracking-widest text-white/50">
+                      <p className="font-cinzel text-[8px] tracking-[0.15em] uppercase text-[rgba(245,240,232,0.35)]">
                         SUITED SPECTRUM ACOUSTICS (SOUNDPROOFING)
                       </p>
-                      <h5 className="font-serif text-xl tracking-tight text-white mt-0.5">
+                      <h5 className="font-playfair text-xl tracking-tight text-[#f5f0e8] mt-0.5">
                         {isSimulating ? '...' : `${metrics.occupancy}% Isolated`}
                       </h5>
                     </div>
-                    <div className="w-16 bg-white/10 h-1.5 rounded-full overflow-hidden">
-                      <div 
-                        className="bg-luxury-gold h-full rounded-full transition-all duration-500"
+                    <div className="w-16 bg-[rgba(255,255,255,0.05)] h-1.5 rounded-full overflow-hidden">
+                      <div
+                        className="bg-[#d4a843] h-full rounded-full transition-all duration-500"
                         style={{ width: `${isSimulating ? 20 : metrics.occupancy}%` }}
                       />
                     </div>
                   </div>
 
                   {/* Personalized bio-resonance */}
-                  <div className="bg-white/2 border border-white/5 p-3 rounded-xl flex items-center justify-between">
+                  <div className="bg-[rgba(7,8,15,0.5)] border border-[rgba(212,168,67,0.1)] p-3 rounded-xl flex items-center justify-between">
                     <div>
-                      <p className="font-sans text-[9px] uppercase tracking-widest text-white/50">
+                      <p className="font-cinzel text-[8px] tracking-[0.15em] uppercase text-[rgba(245,240,232,0.35)]">
                         BIO-RESONANCE & COMFORT INDEX
                       </p>
-                      <h5 className="font-serif text-xl tracking-tight text-luxury-gold mt-0.5 flex items-center font-bold">
+                      <h5 className="shimmer-text font-playfair text-xl tracking-tight mt-0.5 flex items-center font-bold">
                         {isSimulating ? '...' : `${metrics.satisfaction}`}
-                        <Star size={14} className="text-luxury-gold fill-luxury-gold ml-1.5" />
+                        <Star size={14} className="text-[#d4a843] fill-[#d4a843] ml-1.5" />
                       </h5>
                     </div>
-                    <span className="font-mono text-[9px] text-[#fbfbf9]/40 uppercase font-bold">
+                    <span className="font-cinzel text-[8px] text-[rgba(245,240,232,0.30)] uppercase tracking-[0.15em]">
                       PERFECT REST
                     </span>
                   </div>
 
                   {/* Price */}
-                  <div className="bg-white/2 border border-white/5 p-3 rounded-xl flex items-center justify-between">
+                  <div className="bg-[rgba(7,8,15,0.5)] border border-[rgba(212,168,67,0.1)] p-3 rounded-xl flex items-center justify-between">
                     <div>
-                      <p className="font-sans text-[9px] uppercase tracking-widest text-white/50">
+                      <p className="font-cinzel text-[8px] tracking-[0.15em] uppercase text-[rgba(245,240,232,0.35)]">
                         ESTIMATED DAILY SUITE PACKAGE RATE
                       </p>
-                      <h5 className="font-serif text-xl tracking-tight text-white mt-0.5 font-bold text-luxury-gold">
+                      <h5 className="shimmer-text font-playfair text-xl tracking-tight mt-0.5 font-bold">
                         {isSimulating ? '...' : `$${metrics.revpar}`}
                       </h5>
                     </div>
-                    <span className="font-mono text-[9px] text-[#fbfbf9]/40 uppercase font-bold">
+                    <span className="font-cinzel text-[8px] text-[rgba(245,240,232,0.30)] uppercase tracking-[0.15em]">
                       ALL-INCLUSIVE SECLUSION
                     </span>
                   </div>
 
                   {/* Ecological footprint */}
-                  <div className="bg-white/2 border border-white/5 p-3 rounded-xl flex items-center justify-between">
+                  <div className="bg-[rgba(7,8,15,0.5)] border border-[rgba(212,168,67,0.1)] p-3 rounded-xl flex items-center justify-between">
                     <div>
-                      <p className="font-sans text-[9px] uppercase tracking-widest text-white/50">
+                      <p className="font-cinzel text-[8px] tracking-[0.15em] uppercase text-[rgba(245,240,232,0.35)]">
                         ECOLOGIC SUITE CLEAN ENERGY
                       </p>
-                      <h5 className="font-serif text-xl tracking-tight text-white mt-0.5">
+                      <h5 className="font-playfair text-xl tracking-tight text-[#f5f0e8] mt-0.5">
                         {isSimulating ? '...' : `${metrics.sustainability}% Solar`}
                       </h5>
                     </div>
-                    <div className="w-16 bg-white/10 h-1.5 rounded-full overflow-hidden">
-                      <div 
+                    <div className="w-16 bg-[rgba(255,255,255,0.05)] h-1.5 rounded-full overflow-hidden">
+                      <div
                         className="bg-emerald-500 h-full rounded-full transition-all duration-500"
                         style={{ width: `${isSimulating ? 20 : metrics.sustainability}%` }}
                       />
@@ -437,9 +442,9 @@ export default function ResortSimulator() {
                 </div>
               </div>
 
-              <div className="mt-8 border-t border-white/5 pt-4 flex items-center justify-between text-[#fbfbf9]/40 font-mono text-[9px]">
+              <div className="mt-8 border-t border-[rgba(212,168,67,0.12)] pt-4 flex items-center justify-between text-[rgba(245,240,232,0.30)] font-cinzel text-[8px] tracking-[0.15em]">
                 <span>L'HORIZON UNIQUE RESERVATION KEY</span>
-                <span className="text-luxury-gold font-bold">SECURED SESSION</span>
+                <span className="text-[#d4a843] font-bold">SECURED SESSION</span>
               </div>
             </div>
 
